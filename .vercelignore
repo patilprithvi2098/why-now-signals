@@ -1,0 +1,11 @@
+.env*
+runs/
+qa/
+why-now-signals/
+node_modules/
+test-results/
+test-results-screens/
+playwright-report/
+company.md
+icp.md
+spike.mjs

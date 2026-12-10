@@ -1,5 +1,5 @@
 // Builds the Vercel copy: static pages plus passcode-protected functions. No keys are copied. Run: node build-public.mjs
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, copyFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from "node:fs";
 import { build } from "esbuild";
 
 const OUT = "why-now-signals";
@@ -53,13 +53,8 @@ app = swap(app, "runs = await res.json();", 'runs = [...savedRuns(), ...(await r
 app = swap(app, "current = { ...result, live: true };", 'current = { ...result, live: true };\n    store.set("myRuns", [result, ...savedRuns()].slice(0, 10));');
 writeFileSync(`${OUT}/public/app.html`, app);
 
-// the newest good run for each product
-const seen = new Set();
-const runs = [];
-for (const f of readdirSync("runs").sort().reverse()) {
-  const r = JSON.parse(readFileSync(`runs/${f}`, "utf8"));
-  if (r.leads.length >= 5 && !seen.has(r.product)) { seen.add(r.product); runs.push(r); }
-}
+// The searches shown publicly are chosen by hand and committed. To publish another, add it to public-runs.json.
+const runs = JSON.parse(readFileSync("public-runs.json", "utf8"));
 writeFileSync(`${OUT}/public/runs.json`, JSON.stringify(runs));
 writeFileSync(`${OUT}/vercel.json`, JSON.stringify({ cleanUrls: true, rewrites: [{ source: "/api/runs", destination: "/runs.json" }], functions: { "api/*.mjs": { maxDuration: 300 } }, headers: [{ source: "/(.*)", headers: Object.entries({ "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex", "Content-Security-Policy": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" }).map(([key, value]) => ({ key, value })) }] }, null, 2) + "\n");
 console.log("runs published:", runs.map((r) => `${r.product.slice(0, 30)} (${r.leads.length})`).join("; "));

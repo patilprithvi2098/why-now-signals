@@ -28,6 +28,9 @@ node --env-file=.env.local server.mjs
 
 Open http://localhost:3210. Tests: `npm test` and `npm run test:e2e`.
 
+## Deploy
+Pushing to `main` deploys to Vercel (`vercel.json` builds the static pages and the functions in `api/`). Live features need `APP_PASSCODE` and the keys set in the Vercel project. Public saved searches come from `public-runs.json`.
+
 ## Limits
 - Public sources only. No LinkedIn login or scraping.
 - "Verified" means the source page opened and names the company, not that every detail is confirmed.
