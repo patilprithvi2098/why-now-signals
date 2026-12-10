@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Now: a prototype for SBL.so</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme:light; --surface:#f9fafb; --surface-2:#eef2ff; --card:#fff; --text:#1e293b; --muted:#5b6472; --accent:#3657d5; --on-accent:#fff; --ok:#2e6e28; --ok-bg:#d2f3d6; --warn:#6b4a00; --warn-bg:#fdecc0; --border:#e5e7eb; --bar:#a9b6ea; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--surface); color:var(--text); font:15px/1.5 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:1040px; margin:0 auto; padding:32px 16px 80px; }
+  h1, h2, h3 { line-height:1.2; margin:0; font-weight:600; }
+  h1 { font-size:clamp(24px,4vw,32px); }
+  h2 { font-size:20px; margin:32px 0 12px; }
+  h3 { font-size:17px; display:inline; margin-right:8px; }
+  p { margin:4px 0; max-width:72ch; }
+  .soft { color:var(--muted); font-size:13px; }
+  header { position:sticky; top:8px; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:12px; background:var(--card); border:1px solid var(--border); border-radius:8px; padding:8px 16px; margin-bottom:24px; box-shadow:0 2px 12px rgb(30 41 59 / .06); }
+  header img { width:40px; height:40px; object-fit:contain; }
+  header strong { font-size:17px; }
+  header span { margin-left:auto; font-size:12px; font-weight:600; background:var(--surface-2); color:var(--accent); border-radius:999px; padding:4px 12px; }
+  h1 em { font-style:normal; color:var(--accent); }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:16px; }
+  form.panel { margin-top:16px; }
+  label { display:block; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-top:12px; }
+  label:first-child { margin-top:0; }
+  textarea, input { width:100%; font:inherit; color:inherit; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:8px 12px; margin-top:4px; }
+  button { font:inherit; font-weight:600; border:1px solid var(--text); border-radius:8px; padding:8px 16px; cursor:pointer; margin:12px 8px 0 0; color:var(--text); background:linear-gradient(var(--text),var(--text)) left/0 100% no-repeat transparent; }
+  button:hover:enabled, button:focus-visible { background-size:100% 100%; color:var(--surface); }
+  button:active:enabled { transform:scale(.97); }
+  button#go { background-color:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  button#go:hover:enabled, button#go:focus-visible { color:var(--surface); }
+  button:disabled { opacity:.5; cursor:wait; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .mono, .number, .score { font-family:"DM Mono", ui-monospace, monospace; font-variant-numeric:tabular-nums; }
+  #steps { margin:0; padding-left:20px; }
+  #steps li:last-child { font-weight:600; }
+  .banner { background:var(--warn-bg); color:var(--warn); border:1px solid var(--warn); border-radius:8px; padding:8px 12px; margin:8px 0; max-width:none; }
+  .numbers { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+  .numbers .panel { padding:12px; }
+  .numbers span { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .number { font-size:32px; line-height:1.2; }
+  .numbers .panel:first-child .number { color:var(--accent); }
+  .flow { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:8px; align-items:center; margin-top:12px; }
+  .flow .panel { background:var(--surface-2); padding:12px; }
+  .flow strong { display:block; }
+  .lead { background:var(--card); border:1px solid var(--border); border-radius:8px; margin-top:8px; }
+  .lead[open] { border-color:var(--text); }
+  .lead summary { display:grid; grid-template-columns:72px 1fr; gap:12px; padding:16px; cursor:pointer; list-style:none; }
+  .lead summary::-webkit-details-marker { display:none; }
+  .score { font-size:32px; line-height:1; text-align:right; }
+  .score small { display:block; font-size:12px; color:var(--muted); }
+  .bar { display:flex; gap:2px; height:8px; background:var(--surface-2); border-radius:8px; overflow:hidden; margin:8px 0 4px; }
+  .bar i { display:block; transform-origin:left; }
+  .bar i:nth-child(1){ background:var(--text) } .bar i:nth-child(2){ background:var(--accent) } .bar i:nth-child(3){ background:var(--bar) } .bar i:nth-child(4){ background:var(--muted) }
+  .tag { display:inline-flex; gap:4px; align-items:center; font-size:12px; font-weight:600; border-radius:8px; padding:1px 8px; white-space:nowrap; margin-right:4px; }
+  .tag svg { width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:1.75; }
+  .ok { color:var(--ok); background:var(--ok-bg); } .warn { color:var(--warn); background:var(--warn-bg); }
+  .body { padding:0 16px 16px 100px; }
+  .fact { background:var(--surface-2); border-radius:8px; padding:8px 12px; margin-top:8px; font-size:14px; }
+  .guess { border-top:2px dashed var(--bar); margin-top:16px; padding-top:12px; font-size:14px; }
+  a { color:inherit; overflow-wrap:anywhere; }
+  a.mail { display:inline-block; margin:12px 8px 0 0; font-weight:600; color:var(--accent); }
+  .trigger { margin-top:8px; }
+  header button { margin:0; }
+  dialog { width:100vw; height:100vh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:var(--surface); color:var(--text); overflow-y:auto; }
+  dialog > div { max-width:1040px; margin:0 auto; padding:24px 16px 64px; }
+  dialog .close { float:right; margin:0; }
+  body:has(dialog[open]) { overflow:hidden; }
+  .reasons { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+  .reasons span { background:var(--surface-2); border-radius:8px; padding:2px 10px; font-size:13px; }
+  @media (max-width:820px) { .numbers { grid-template-columns:repeat(3,1fr); } .flow { grid-template-columns:1fr; text-align:left; } .flow > b { transform:rotate(90deg); justify-self:center; } }
+  @media (max-width:560px) { .numbers { grid-template-columns:repeat(2,1fr); } .number { font-size:24px; } .body { padding-left:16px; } .lead summary { grid-template-columns:48px 1fr; } .score { font-size:24px; } }
+  /* Movement only, never a fade, so text keeps its contrast. */
+  @media (prefers-reduced-motion: no-preference) {
+    button { transition:background-size .25s, color .25s; }
+    #steps li, .lead[open] .body { animation:rise .3s ease-out; }
+    #steps li:last-child::after { content:" ..."; animation:blink 1.2s steps(2) infinite; }
+    .numbers .panel, .flow .panel, .lead { animation:rise .4s ease-out both; }
+    .bar i { animation:grow .6s ease-out; }
+  }
+  @keyframes rise { from { transform:translateY(10px) } }
+  @keyframes grow { from { transform:scaleX(0) } }
+  @keyframes blink { 50% { visibility:hidden } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="https://sbl.so/wp-content/uploads/2025/11/FLXmDEQS2udAlMb8aorSbG2meg.avif" alt="SBL.so logo" onerror="this.remove()">
+    <strong>Sbl.so &middot; Why Now</strong>
+    <span>Hackathon prototype, not an official SBL product</span>
+    <button type="button" id="why" aria-haspopup="dialog" hidden>What we look for &#9662;</button>
+  </header>
+  <h1>Not who could buy. <em>Who has a reason to look now.</em></h1>
+  <p class="soft">Describe a B2B product and its ideal customer. You get companies with a recent, dated event, ranked, with the proof. A purchase within 30 days is our prediction, not a fact.</p>
+
+  <form id="form" class="panel">
+    <label for="product">Product description or website address</label>
+    <textarea id="product" rows="3" required maxlength="2000" placeholder="Expense management software with corporate cards"></textarea>
+    <label for="icp">Ideal customer</label>
+    <input id="icp" required maxlength="500" placeholder="B2B SaaS startups in India with 10 to 100 employees">
+    <label for="from">Your email, for drafts (optional, kept in this browser)</label>
+    <input id="from" type="email" autocomplete="email">
+    <button id="go">Find companies</button>
+    <button type="button" class="plain" id="saved">Open last saved run</button>
+  </form>
+
+  <section id="progress" class="panel" aria-live="polite" hidden style="margin-top:16px">
+    <h2>Working <span class="soft" id="clock"></span></h2>
+    <ol id="steps"></ol>
+  </section>
+  <p class="banner" id="message" role="alert" hidden></p>
+  <section id="results"></section>
+  <dialog id="triggers" aria-label="What we look for, and why"></dialog>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let current, timer;
+
+// Everything from the web or the model is set as text, never as HTML.
+function el(tag, props = {}, ...kids) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids.filter((k) => k !== null && k !== undefined && k !== false));
+  return node;
+}
+const link = (url) => /^https?:\/\//i.test(url ?? "")
+  ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer", textContent: new URL(url).hostname.replace("www.", "") })
+  : el("span", { textContent: "no link" });
+const say = (text) => { $("message").textContent = text; $("message").hidden = !text; };
+
+function showTriggers(plan) {
+  if (!plan?.triggers) return;
+  const rows = plan.triggers.map((t, i) => el("div", { className: "trigger panel" },
+    el("p", {}, el("strong", { textContent: t.pain })),
+    el("label", { htmlFor: `ev${i}`, textContent: "Event we look for" }), el("textarea", { id: `ev${i}`, rows: 2, value: t.event ?? "" }),
+    el("label", { htmlFor: `q${i}`, textContent: "Search we suggest to the AI" }), el("textarea", { id: `q${i}`, rows: 2, value: t.query ?? "" })));
+  const again = el("button", { type: "button", textContent: "Search again with my changes" });
+  again.onclick = () => !$("go").disabled && ($("triggers").close(), start({ ...plan, triggers: plan.triggers.map((t, i) => ({ ...t, event: $(`ev${i}`).value, query: $(`q${i}`).value })) }));
+  const close = el("button", { type: "button", className: "close", textContent: "Close" });
+  close.onclick = () => $("triggers").close();
+  $("triggers").replaceChildren(el("div", {}, close, el("h2", { textContent: "What we look for, and why" }), el("p", { className: "soft", textContent: plan.product }), ...rows, again));
+  $("why").hidden = false;
+}
+
+// Status is never colour alone: an icon and a word. The icons are fixed strings, not outside text.
+const ICONS = { ok: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>', warn: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5l6 11H2zM8 7v3M8 11.8v.2"/></svg>' };
+function chip(kind, text) {
+  const node = el("span", { className: `tag ${kind}` });
+  node.innerHTML = ICONS[kind];
+  node.append(text);
+  return node;
+}
+
+function dashboard(r) {
+  const signals = r.leads.flatMap((l) => l.signals);
+  const verified = signals.filter((x) => x.verified).length;
+  const cards = [
+    ["Reason to look now", r.leads.length],
+    ["Buying team signals", r.leads.filter((l) => l.signals.some((x) => x.direct)).length],
+    ["Two signal types", r.leads.filter((l) => l.parts.stacked).length],
+    ["Sources verified", `${verified}/${signals.length}`],
+    ["Rejected", r.rejected.length],
+  ];
+  // Older saved runs did not record which signals came from the buying team.
+  if (!signals.some((x) => typeof x.direct === "boolean")) cards.splice(1, 1, ["Signals found", signals.length]);
+  const stage = (title, count, note) => el("div", { className: "panel" }, el("strong", {}, el("span", { className: "mono", textContent: `${count} ` }), title), el("span", { className: "soft", textContent: note }));
+  const arrow = () => el("b", { textContent: "\u2192", ariaHidden: "true" });
+  return [
+    el("div", { className: "numbers" }, ...cards.map(([name, value]) => el("div", { className: "panel" }, el("span", { textContent: name }), el("div", { className: "number", textContent: String(value) })))),
+    el("div", { className: "flow" },
+      stage("found", r.leads.length + r.rejected.length, "Companies the search turned up"),
+      arrow(),
+      stage("passed", r.leads.length, "A buyer, a fit, and a recent dated source"),
+      arrow(),
+      stage("checked", r.leads.filter((l) => l.signals.some((x) => x.verified)).length, "We opened a source and it names the company")),
+  ];
+}
+
+// Opens a draft in the sender's own Gmail. Nothing is sent until they press Send there.
+function draftLink(lead, to, label) {
+  const url = () => "https://mail.google.com/mail/?" + new URLSearchParams({ view: "cm", fs: "1", ...(to && { to }), su: `A question about ${lead.company}`, body: lead.angle ?? "", ...($("from").value.trim() && { authuser: $("from").value.trim() }) });
+  const a = el("a", { target: "_blank", rel: "noopener noreferrer", textContent: label, href: url(), className: "mail" });
+  a.onclick = () => (a.href = url());
+  return a;
+}
+
+function contactBox(lead, role) {
+  const out = el("div", { ariaLive: "polite" });
+  const button = el("button", { type: "button", className: "plain", textContent: "Find contact" });
+  button.onclick = async () => {
+    button.disabled = true;
+    out.replaceChildren(el("p", { textContent: "Asking Hunter..." }));
+    const res = await fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ company: lead.company, domain: lead.domain, role }) }).catch(() => null);
+    const data = await res?.json().catch(() => null);
+    button.disabled = false;
+    if (!res?.ok || !data) return out.replaceChildren(el("p", { textContent: data?.error ?? "Could not reach the server." }));
+    const c = data.contact;
+    out.replaceChildren(
+      el("p", {}, el("strong", { textContent: "From Hunter " }), !data.certain && chip("warn", "needs check")),
+      el("p", { textContent: c ? `${c.name}, ${c.title}: ${c.email}${c.confidence === null ? "" : ` (Hunter confidence ${c.confidence}%)`}` : "Hunter has no personal email for this company." }),
+      c && !c.roleMatch && el("p", { textContent: `This person does not match the role "${role}".` }) || "",
+      c ? draftLink(lead, c.email, `Draft to ${c.name} in my Gmail`) : "",
+      el("p", { className: "soft", textContent: `Matched: ${data.matched ?? data.domain ?? "nothing"}. Company size: ${data.size ?? "not given"}.` }));
+  };
+  return el("div", {}, button, out);
+}
+
+function leadCard(lead, i, role) {
+  const p = lead.parts;
+  const newest = [...lead.signals].sort((a, b) => a.age - b.age)[0];
+  const status = (s) => chip(s.verified ? "ok" : "warn", s.verified ? "verified" : "needs check");
+  const copy = el("button", { type: "button", className: "plain", textContent: "Copy opener" });
+  copy.onclick = () => navigator.clipboard.writeText(lead.angle ?? "").then(() => (copy.textContent = "Copied"), () => (copy.textContent = "Copy failed"));
+  const card = el("details", { className: "lead" },
+    el("summary", {},
+      el("div", { className: "score" }, String(lead.score), el("small", { textContent: "of 100" })),
+      el("div", {},
+        el("h3", { textContent: `${i + 1}. ${lead.company}` }),
+        lead.signals.every((s) => s.direct === false) && chip("warn", "indirect link"),
+        lead.widened && chip("warn", "outside your exact customer"),
+        el("p", {}, `${newest.date}: ${newest.text} `, status(newest)),
+        el("div", { className: "bar", ariaHidden: "true" }, ...[p.fit, p.relevance, p.recency, p.stacked].map((v) => el("i", { style: `width:${v}%` }))),
+        el("p", { className: "soft", textContent: `Fit ${p.fit}/40, relevance ${p.relevance}/35, recency ${p.recency}/25${p.stacked ? ", two signal types +10" : ""}. Size ${lead.size ?? "unconfirmed"}. ${lead.signals.length} signal${lead.signals.length > 1 ? "s" : ""}. Open for evidence.` }))),
+    el("div", { className: "body" },
+      ...lead.signals.map((s) => el("div", { className: "fact" },
+        el("p", {}, el("strong", { textContent: `Fact (${s.type}), ${s.date} ` }), status(s)),
+        el("p", { textContent: s.quote ? `"${s.quote}"` : s.text }),
+        el("p", {}, "Source: ", link(s.url)))),
+      el("div", { className: "guess" },
+        el("p", {}, el("strong", { textContent: "Our inference" })),
+        el("p", { textContent: `Why now: ${String(lead.why ?? "not stated").replace(/^inference:\s*/i, "")}` }),
+        el("p", { textContent: `Fit: ${lead.fitReason ?? "not stated"}` }),
+        el("p", { textContent: `Contact: ${role ?? "decision maker"}` }),
+        el("p", { textContent: `Opener: ${lead.angle ?? "none"}` }),
+        copy,
+        draftLink(lead, "", "Draft in my Gmail"),
+        contactBox(lead, role))));
+  card.style.animationDelay = `${i * 0.08}s`;
+  return card;
+}
+
+function showResult(r, saved) {
+  current = r;
+  $("product").value = r.product; // so "search again" matches what is on screen
+  $("icp").value = r.icp;
+  const head = el("h2", { textContent: `${r.leads.length} ${r.leads.length === 1 ? "company has" : "companies have"} a reason to look now` });
+  const note = saved ? el("p", { className: "banner", textContent: `Saved run from ${new Date(r.at).toLocaleString()}, not live. Product: ${r.product}. Customer: ${r.icp}.` }) : null;
+  const thin = r.leads.length < 5 ? el("p", { className: "banner", textContent: "Fewer than 5 passed the checks. We do not pad the list. Widen the customer or edit the events below." }) : null;
+  const rejected = el("details", {}, el("summary", { textContent: `${r.rejected.length} candidates rejected, with reasons` }),
+    el("ul", {}, ...r.rejected.map((x) => el("li", {}, `${x.company}: ${x.reason}. `, link(x.url)))));
+  const counts = Object.entries(r.rejected.reduce((m, x) => ({ ...m, [x.reason]: (m[x.reason] ?? 0) + 1 }), {}));
+  const reasons = el("div", { className: "reasons" }, ...counts.map(([why, n]) => el("span", { textContent: `${n} \u00d7 ${why}` })));
+  const wide = r.widened ? el("p", { className: "banner", textContent: `Too few matched exactly, so we widened once to ${r.widened}. Those are marked. Check fit before contacting.` }) : null;
+  $("results").replaceChildren(...[head, note, wide, thin, ...dashboard(r), el("h2", { textContent: "Ranked companies" }), ...r.leads.map((l, i) => leadCard(l, i, r.plan.contactRole)), el("h2", { textContent: "Left out" }), reasons, rejected].filter(Boolean));
+  showTriggers(r.plan);
+}
+
+async function start(plan) {
+  if ($("go").disabled) return;
+  const product = $("product").value.trim() || current?.product;
+  const icp = $("icp").value.trim() || current?.icp;
+  say("");
+  $("results").replaceChildren();
+  $("steps").replaceChildren();
+  $("progress").hidden = false;
+  $("go").disabled = true;
+  const began = Date.now();
+  timer = setInterval(() => ($("clock").textContent = `${Math.round((Date.now() - began) / 1000)}s, usually 1 to 3 minutes`), 1000);
+  let finished = false;
+  try {
+    const res = await fetch("/api/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ product, icp, plan }) });
+    if (!res.ok) throw new Error(await res.text());
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += value;
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+      for (const line of lines.filter(Boolean)) {
+        const msg = JSON.parse(line);
+        if (msg.step) $("steps").append(el("li", { textContent: msg.step }));
+        if (msg.plan) showTriggers(msg.plan);
+        if (msg.result) { finished = true; showResult(msg.result); }
+        if (msg.error) { finished = true; say(msg.error); }
+      }
+    }
+    if (!finished) say("The connection closed before results arrived. Try again, or open the saved run.");
+  } catch (e) {
+    say(e.message || "Could not reach the server. Is it still running?");
+  }
+  clearInterval(timer);
+  $("progress").hidden = true;
+  $("go").disabled = false;
+}
+
+// Storage can be unavailable; the box then simply starts empty.
+try { $("from").value = localStorage.getItem("from") ?? ""; } catch {}
+$("from").onchange = () => { try { localStorage.setItem("from", $("from").value.trim()); } catch {} };
+$("why").onclick = () => $("triggers").showModal();
+$("form").onsubmit = (e) => { e.preventDefault(); start(); };
+$("saved").onclick = async () => {
+  say("");
+  const res = await fetch("/api/saved").catch(() => null);
+  if (!res?.ok) return say("No saved run is available yet.");
+  showResult(await res.json(), true);
+};
+</script>
+</body>
+</html>

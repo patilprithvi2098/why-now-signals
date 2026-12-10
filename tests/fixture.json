@@ -1,0 +1,489 @@
+{
+  "product": "AI SDR that finds buyers and runs personalised LinkedIn outreach to book meetings",
+  "icp": "B2B SaaS startups in India with 10 to 100 employees",
+  "at": "2026-12-10T08:04:37.655Z",
+  "plan": {
+    "product": "An AI-powered SDR that identifies likely buyers and runs personalised LinkedIn outreach to book sales meetings automatically.",
+    "contactRole": "Founder / CEO (or Head of Sales / VP Sales at larger startups)",
+    "jobKeywords": [
+      "sdr",
+      "bdr",
+      "sales development",
+      "business development",
+      "outbound",
+      "lead generation",
+      "growth",
+      "account executive"
+    ],
+    "sizeMin": 10,
+    "sizeMax": 100,
+    "triggers": [
+      {
+        "pain": "Pipeline is thin and the team needs more outbound capacity without the cost and ramp time of hiring reps",
+        "event": "Job posting for SDR, BDR or business development representative opened in the last 30 days",
+        "type": "hiring",
+        "query": "India B2B SaaS startup hiring \"sales development representative\" OR \"business development representative\" OR SDR OR BDR posted last 30 days"
+      },
+      {
+        "pain": "Fresh capital comes with pressure to grow revenue quickly, and the founders need a scalable pipeline channel",
+        "event": "Seed or Series A funding round announced in the last 3 to 6 months",
+        "type": "funding",
+        "query": "Indian SaaS startup raises seed OR \"Series A\" funding 2025 B2B software announcement"
+      },
+      {
+        "pain": "Entering new markets (US, EU, Middle East) requires building outbound pipeline from scratch with no local sales team",
+        "event": "Announcement of a new international office, market launch or first US/EU sales hire",
+        "type": "expansion",
+        "query": "India B2B SaaS startup expands to US OR UK OR UAE OR Singapore market launch new sales hire 2025"
+      },
+      {
+        "pain": "A new sales leader must show quick pipeline results and tends to adopt new outbound tooling",
+        "event": "New Head of Sales, VP Sales or CRO appointment or announcement on LinkedIn in the last 90 days",
+        "type": "leadership",
+        "query": "India SaaS startup appoints \"Head of Sales\" OR \"VP Sales\" OR \"Chief Revenue Officer\" OR \"VP of Growth\" 2025"
+      },
+      {
+        "pain": "Founders do sales themselves and publicly say that outbound or lead generation is a bottleneck",
+        "event": "Founder post, thread or interview about struggling with lead generation, outbound, or founder-led sales in the last 3 months",
+        "type": "complaint",
+        "query": "Indian SaaS founder \"founder-led sales\" OR \"outbound\" OR \"struggling to get leads\" OR \"pipeline\" LinkedIn post 2025"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "company": "zithara.ai",
+      "domain": "zithara.ai",
+      "type": "leadership",
+      "signal": "Recruiting a Head of SaaS Sales (growth stage, mid-market) in Hyderabad to lead and scale the sales organisation.",
+      "date": "2026-11-28",
+      "url": "https://www.ziprecruiter.in/jobs/653322087-head-of-saas-sales-growth-stage-mid-market-focus-at-zithara-ai",
+      "quote": "build a predictable revenue engine, strengthen our go-to-market strategy",
+      "companyType": "buyer",
+      "size": null,
+      "country": "India",
+      "fit": 3,
+      "fitReason": "Confirmed: Hyderabad SaaS company hiring its sales leader. Not confirmed: headcount, funding, and the hire has not yet been made, only opened.",
+      "relevance": 3,
+      "why": "Inference: a new sales head will need quick pipeline and will pick outbound tooling. The company is likely scoping its sales stack now.",
+      "angle": "Saw zithara.ai opened a Head of SaaS Sales role on 28 Nov to build a predictable revenue engine. Our AI SDR could give that leader outbound pipeline from week one.",
+      "signals": [
+        {
+          "type": "hiring",
+          "text": "Recruiting a Head of SaaS Sales (growth stage, mid-market) in Hyderabad to lead and scale the sales organisation.",
+          "date": "2026-11-28",
+          "age": 12,
+          "url": "https://www.ziprecruiter.in/jobs/653322087-head-of-saas-sales-growth-stage-mid-market-focus-at-zithara-ai",
+          "quote": "build a predictable revenue engine, strengthen our go-to-market strategy",
+          "relevance": 3,
+          "verified": false
+        },
+        {
+          "type": "hiring",
+          "text": "zithara.ai posted an SDR job in Hyderabad for outbound and lead generation, which shows it is adding outbound capacity. The role sits on a fast-growing sales team that also has an open Head of SaaS Sales role.",
+          "date": "2026-11-28",
+          "age": 12,
+          "url": "https://freehire.me/jobs/sales-development-representative-sdr-zithara-ai-va4bteuw",
+          "quote": "1–3 years of outbound sales development or lead generation experience in B2B SaaS.",
+          "relevance": 5,
+          "verified": true
+        }
+      ],
+      "parts": {
+        "fit": 24,
+        "relevance": 35,
+        "recency": 22,
+        "stacked": 0
+      },
+      "score": 81
+    },
+    {
+      "company": "Nunify",
+      "domain": null,
+      "type": "hiring",
+      "signal": "Posted an SDR (B2B SaaS) role in Bangalore (or remote from Mumbai/Chennai). The role centres on outbound prospecting by calls, email and LinkedIn.",
+      "date": "2026-12-02",
+      "url": "https://freehire.me/jobs/sales-development-representative-sdr-b2b-saas-nunify-rtxca27t",
+      "quote": "Confident with prospecting through calls, emails, LinkedIn, and other outbound channels.",
+      "companyType": "buyer",
+      "size": null,
+      "country": "India",
+      "fit": 3,
+      "fitReason": "Confirmed: B2B SaaS SDR role, Bangalore, India and global markets. Not confirmed: headcount, funding, what Nunify sells.",
+      "relevance": 4,
+      "why": "Inference: the role is explicitly LinkedIn-based outbound prospecting, which matches the product's core channel. The company is building outbound capacity now.",
+      "angle": "Noticed Nunify is hiring an SDR for outbound prospecting, including LinkedIn, posted 2 Dec. Our AI SDR runs personalised LinkedIn outreach and books meetings, so it could give that new rep a head start or cover the ramp-up months.",
+      "signals": [
+        {
+          "type": "hiring",
+          "text": "Posted an SDR (B2B SaaS) role in Bangalore (or remote from Mumbai/Chennai). The role centres on outbound prospecting by calls, email and LinkedIn.",
+          "date": "2026-12-02",
+          "age": 8,
+          "url": "https://freehire.me/jobs/sales-development-representative-sdr-b2b-saas-nunify-rtxca27t",
+          "quote": "Confident with prospecting through calls, emails, LinkedIn, and other outbound channels.",
+          "relevance": 4,
+          "verified": true
+        }
+      ],
+      "parts": {
+        "fit": 24,
+        "relevance": 28,
+        "recency": 23,
+        "stacked": 0
+      },
+      "score": 75
+    },
+    {
+      "company": "Eazybe",
+      "domain": null,
+      "type": "hiring",
+      "signal": "Opened a full-time SDR role for B2B SaaS, hybrid in New Delhi. The posting lists demos booked and qualified opportunities created as KPIs.",
+      "date": "2026-11-30",
+      "url": "https://freehire.me/jobs/sales-development-representative-b2b-saas-hybrid-new-delhi-3-7-lpa-eazybe-mkoa4fut",
+      "quote": "Qualified sales opportunities created.",
+      "companyType": "buyer",
+      "size": null,
+      "country": "India",
+      "fit": 3,
+      "fitReason": "Confirmed: Delhi-based B2B SaaS hiring an SDR. Not confirmed: headcount, funding stage, website domain.",
+      "relevance": 4,
+      "why": "Inference: it is paying for an SDR whose KPI is meetings and opportunities, which is the output this product automates. It may be open to a faster or cheaper way to get there.",
+      "angle": "Saw Eazybe opened an SDR role in New Delhi on 30 Nov, with demos booked as a KPI. Our AI SDR finds likely buyers and books meetings over LinkedIn, so it could cover that capacity while the hire ramps up or in place of it.",
+      "signals": [
+        {
+          "type": "hiring",
+          "text": "Opened a full-time SDR role for B2B SaaS, hybrid in New Delhi. The posting lists demos booked and qualified opportunities created as KPIs.",
+          "date": "2026-11-30",
+          "age": 10,
+          "url": "https://freehire.me/jobs/sales-development-representative-b2b-saas-hybrid-new-delhi-3-7-lpa-eazybe-mkoa4fut",
+          "quote": "Qualified sales opportunities created.",
+          "relevance": 4,
+          "verified": true
+        },
+        {
+          "type": "other",
+          "text": "Eazybe published a new product, Eazybe MCP, which connects WhatsApp, calls and CRM to Claude and Codex. This shows active product-led growth, but nothing on outbound pipeline or sales capacity.",
+          "date": "2026-11-16",
+          "age": 24,
+          "url": "https://eazybe.com/blog/eazybe-mcp-connect-whatsapp-calls-and-crm-to-claude-in-5-minutes",
+          "quote": "Eazybe MCP connects your team's WhatsApp chats, calls and CRM to Claude and Codex.",
+          "relevance": 1,
+          "verified": true
+        }
+      ],
+      "parts": {
+        "fit": 24,
+        "relevance": 28,
+        "recency": 22,
+        "stacked": 0
+      },
+      "score": 74
+    },
+    {
+      "company": "Nexxio (nexx zeal technologies private limited)",
+      "domain": null,
+      "type": "hiring",
+      "signal": "Hiring an SDR for the India market, Bangalore, selling to SMB, mid-market and enterprise. The post says it is expanding its presence across India.",
+      "date": "2026-11-28",
+      "url": "https://freehire.me/jobs/sdr-b2b-saas-india-market-nexx-zeal-technologies-private-limited-35vbpgxl",
+      "quote": "We are expanding our presence across India and looking for a driven Sales Development Representative",
+      "companyType": "buyer",
+      "size": null,
+      "country": "India",
+      "fit": 3,
+      "fitReason": "Confirmed: B2B SaaS for Indian consumer goods manufacturers, Bangalore, hiring an SDR. Not confirmed: headcount, funding.",
+      "relevance": 4,
+      "why": "Inference: it wants to widen its pipeline across India and is adding SDR headcount to do it.",
+      "angle": "Saw Nexxio is hiring an SDR in Bangalore to expand across India, posted 28 Nov. Our AI SDR can start LinkedIn outreach to consumer-goods manufacturers straight away and book meetings while that hire is being found.",
+      "signals": [
+        {
+          "type": "hiring",
+          "text": "Hiring an SDR for the India market, Bangalore, selling to SMB, mid-market and enterprise. The post says it is expanding its presence across India.",
+          "date": "2026-11-28",
+          "age": 12,
+          "url": "https://freehire.me/jobs/sdr-b2b-saas-india-market-nexx-zeal-technologies-private-limited-35vbpgxl",
+          "quote": "We are expanding our presence across India and looking for a driven Sales Development Representative",
+          "relevance": 4,
+          "verified": true
+        }
+      ],
+      "parts": {
+        "fit": 24,
+        "relevance": 28,
+        "recency": 22,
+        "stacked": 0
+      },
+      "score": 74
+    },
+    {
+      "company": "Vegapay",
+      "domain": null,
+      "type": "funding",
+      "signal": "Mumbai B2B fintech platform raised a $10M Series A on 26 Nov. Investors include Vertex Ventures SEA and India, Prosus and Elevation.",
+      "date": "2026-11-26",
+      "url": "https://india.entrepreneur.com/business-news/weekly-funding-roundup-indian-startups-raise-usd-104-mn-as-funding-jumps-46-85",
+      "quote": "Mumbai-based B2B fintech platform Vegapay raised USD 10 million in a Series A round on November 26.",
+      "companyType": "buyer",
+      "size": null,
+      "country": "India",
+      "fit": 3,
+      "fitReason": "Confirmed: Mumbai B2B fintech (fintech SaaS per Inc42), $10M Series A. Not confirmed: headcount, sales model.",
+      "relevance": 3,
+      "why": "Inference: it raised two weeks ago, so it is likely deciding where to spend on go-to-market.",
+      "angle": "Saw Vegapay closed a $10M Series A on 26 Nov. Our AI SDR can run LinkedIn outreach to likely buyers and book meetings without waiting on SDR hiring.",
+      "signals": [
+        {
+          "type": "funding",
+          "text": "Mumbai B2B fintech platform raised a $10M Series A on 26 Nov. Investors include Vertex Ventures SEA and India, Prosus and Elevation.",
+          "date": "2026-11-26",
+          "age": 14,
+          "url": "https://india.entrepreneur.com/business-news/weekly-funding-roundup-indian-startups-raise-usd-104-mn-as-funding-jumps-46-85",
+          "quote": "Mumbai-based B2B fintech platform Vegapay raised USD 10 million in a Series A round on November 26.",
+          "relevance": 3,
+          "verified": true
+        }
+      ],
+      "parts": {
+        "fit": 24,
+        "relevance": 21,
+        "recency": 21,
+        "stacked": 0
+      },
+      "score": 66
+    },
+    {
+      "company": "Matters",
+      "domain": null,
+      "type": "funding",
+      "signal": "Bengaluru AI platform for data security and risk management (founded 2022) raised about $12M on 23 Nov. Sources label it Series A or Pre-Series A.",
+      "date": "2026-11-23",
+      "url": "https://india.entrepreneur.com/business-news/weekly-funding-roundup-indian-startups-raise-usd-104-mn-as-funding-jumps-46-85",
+      "quote": "Bengaluru-based Matters raised USD 12 million in a Series A round on November 23.",
+      "companyType": "buyer",
+      "size": null,
+      "country": "India",
+      "fit": 3,
+      "fitReason": "Confirmed: Bengaluru B2B security software, founded 2022, $12M raised in Nov 2026. Not confirmed: headcount. Inc42 lists the round as Pre-Series A, so the stage is disputed.",
+      "relevance": 3,
+      "why": "Inference: a recent raise at an early-stage security vendor suggests it needs to build a repeatable pipeline. A security buyer base often responds to LinkedIn outreach.",
+      "angle": "Saw Matters raised $12M on 23 Nov for its data security platform. Our AI SDR can start personalised LinkedIn outreach to likely buyers and book meetings while you build the sales team.",
+      "signals": [
+        {
+          "type": "funding",
+          "text": "Bengaluru AI platform for data security and risk management (founded 2022) raised about $12M on 23 Nov. Sources label it Series A or Pre-Series A.",
+          "date": "2026-11-23",
+          "age": 17,
+          "url": "https://india.entrepreneur.com/business-news/weekly-funding-roundup-indian-startups-raise-usd-104-mn-as-funding-jumps-46-85",
+          "quote": "Bengaluru-based Matters raised USD 12 million in a Series A round on November 23.",
+          "relevance": 3,
+          "verified": true
+        }
+      ],
+      "parts": {
+        "fit": 24,
+        "relevance": 21,
+        "recency": 20,
+        "stacked": 0
+      },
+      "score": 65
+    },
+    {
+      "company": "Clueso",
+      "domain": null,
+      "type": "funding",
+      "signal": "Raised a $10M Series A led by Dharana Capital, with Y Combinator and others participating.",
+      "date": "2026-10-13",
+      "url": "https://inc42.com/buzz/from-boldfit-to-origin-indian-startups-raised-about-236-mn-this-week/",
+      "quote": "Clueso · AI · Application Layer · B2B · $10 Mn · Series A",
+      "companyType": "buyer",
+      "size": null,
+      "country": null,
+      "fit": 3,
+      "fitReason": "Confirmed: B2B AI application company, $10M Series A listed in an Indian funding roundup. Not confirmed: headcount, HQ, whether it sells outbound or is product-led. Series A is slightly past the seed/early ideal.",
+      "relevance": 3,
+      "why": "Inference: new capital usually brings pressure to grow revenue, and outbound is a common lever. It is about 2 months after the round.",
+      "angle": "Saw Clueso closed a $10M Series A in mid-October. Our AI SDR can turn that into LinkedIn outbound pipeline without a long SDR hiring cycle.",
+      "signals": [
+        {
+          "type": "funding",
+          "text": "Raised a $10M Series A led by Dharana Capital, with Y Combinator and others participating.",
+          "date": "2026-10-13",
+          "age": 58,
+          "url": "https://inc42.com/buzz/from-boldfit-to-origin-indian-startups-raised-about-236-mn-this-week/",
+          "quote": "Clueso · AI · Application Layer · B2B · $10 Mn · Series A",
+          "relevance": 3,
+          "verified": true
+        },
+        {
+          "type": "hiring",
+          "text": "1 relevant opening(s) on its job board, newest: Founding Account Executive",
+          "date": "2026-10-13",
+          "age": 57,
+          "url": "https://jobs.ashbyhq.com/clueso/4c8327a5-395f-43ec-b9dc-51c1e670338e",
+          "quote": "Founding Account Executive",
+          "relevance": 3,
+          "verified": false,
+          "fromBoard": true
+        }
+      ],
+      "parts": {
+        "fit": 24,
+        "relevance": 21,
+        "recency": 9,
+        "stacked": 10
+      },
+      "score": 64
+    },
+    {
+      "company": "Shivakarma Infotech Solutions",
+      "domain": null,
+      "type": "hiring",
+      "signal": "Hiring an SDR (Lucknow or remote India) to generate qualified leads for its SaaS products and IT services, using LinkedIn among other channels.",
+      "date": "2026-12-05",
+      "url": "https://freehire.me/jobs/sales-development-representative-shivakarma-infotech-solutions-private-limited-l45dyru4",
+      "quote": "Identify potential customers through LinkedIn, Google, email, and other channels.",
+      "companyType": "buyer",
+      "size": null,
+      "country": "India",
+      "fit": 2,
+      "fitReason": "Confirmed: Indian company building SaaS ERP and enterprise software, hiring an SDR. Not confirmed: headcount, startup or funded status. It also sells IT services, so it is not a pure B2B SaaS startup.",
+      "relevance": 3,
+      "why": "Inference: lead generation via LinkedIn is a stated duty of the new role, so outbound is an active need.",
+      "angle": "Saw Shivakarma opened an SDR role on 5 Dec to find customers through LinkedIn and other channels. Our AI SDR automates that LinkedIn prospecting and meeting booking.",
+      "signals": [
+        {
+          "type": "hiring",
+          "text": "Hiring an SDR (Lucknow or remote India) to generate qualified leads for its SaaS products and IT services, using LinkedIn among other channels.",
+          "date": "2026-12-05",
+          "age": 5,
+          "url": "https://freehire.me/jobs/sales-development-representative-shivakarma-infotech-solutions-private-limited-l45dyru4",
+          "quote": "Identify potential customers through LinkedIn, Google, email, and other channels.",
+          "relevance": 3,
+          "verified": true
+        }
+      ],
+      "parts": {
+        "fit": 16,
+        "relevance": 21,
+        "recency": 24,
+        "stacked": 0
+      },
+      "score": 61
+    },
+    {
+      "company": "Firstwork",
+      "domain": null,
+      "type": "funding",
+      "signal": "Raised a $15M Series A led by Earlybird, with Legion VC and Deel Ventures. It is an AI-agent platform for frontline hiring paperwork.",
+      "date": "2026-10-23",
+      "url": "https://startuptalky.com/news/daily-indian-funding-roundup-key-news-23-october-2026/",
+      "quote": "Firstwork raised $15 million in a Series A round led by Earlybird Venture Capital",
+      "companyType": "buyer",
+      "size": null,
+      "country": null,
+      "fit": 2,
+      "fitReason": "Confirmed: B2B HR-tech AI platform with a $15M Series A, listed in an Indian roundup. Not confirmed: HQ, headcount, sales motion. The raise is larger than a typical seed-stage ICP.",
+      "relevance": 3,
+      "why": "Inference: it raised about 7 weeks ago and presumably needs to turn capital into revenue.",
+      "angle": "Saw Firstwork raised a $15M Series A on 23 Oct. Our AI SDR can add LinkedIn outbound pipeline alongside your hiring plans.",
+      "signals": [
+        {
+          "type": "funding",
+          "text": "Raised a $15M Series A led by Earlybird, with Legion VC and Deel Ventures. It is an AI-agent platform for frontline hiring paperwork.",
+          "date": "2026-10-23",
+          "age": 48,
+          "url": "https://startuptalky.com/news/daily-indian-funding-roundup-key-news-23-october-2026/",
+          "quote": "Firstwork raised $15 million in a Series A round led by Earlybird Venture Capital",
+          "relevance": 3,
+          "verified": true
+        },
+        {
+          "type": "hiring",
+          "text": "4 relevant opening(s) on its job board, newest: Enterprise Account Executive (US)",
+          "date": "2026-10-21",
+          "age": 49,
+          "url": "https://jobs.ashbyhq.com/firstwork/de4c1717-5e0e-405a-8306-7c20df306fab",
+          "quote": "Enterprise Account Executive (US)",
+          "relevance": 3,
+          "verified": false,
+          "fromBoard": true
+        }
+      ],
+      "parts": {
+        "fit": 16,
+        "relevance": 21,
+        "recency": 12,
+        "stacked": 10
+      },
+      "score": 59
+    },
+    {
+      "company": "Confido Health",
+      "domain": null,
+      "type": "funding",
+      "signal": "Raised a $12.5M Series A led by Z47, with Together Fund and Blume Ventures. It is listed as healthcare SaaS, B2B.",
+      "date": "2026-10-15",
+      "url": "https://inc42.com/buzz/from-boldfit-to-origin-indian-startups-raised-about-236-mn-this-week/",
+      "quote": "Confido Health · Health Tech · Healthcare SaaS · B2B · $12.5 Mn · Series A",
+      "companyType": "buyer",
+      "size": null,
+      "country": null,
+      "fit": 2,
+      "fitReason": "Confirmed: B2B healthcare SaaS with a $12.5M Series A. Not confirmed: HQ, headcount, buyer geography. It appears in an Indian roundup, and healthcare sales may rely on non-LinkedIn channels.",
+      "relevance": 3,
+      "why": "Inference: fresh Series A capital creates pressure to build pipeline. Verify India link and size first.",
+      "angle": "Saw Confido Health raised a $12.5M Series A in mid-October. Our AI SDR finds likely buyers and books meetings via LinkedIn, which could help scale pipeline from that round.",
+      "signals": [
+        {
+          "type": "funding",
+          "text": "Raised a $12.5M Series A led by Z47, with Together Fund and Blume Ventures. It is listed as healthcare SaaS, B2B.",
+          "date": "2026-10-15",
+          "age": 56,
+          "url": "https://inc42.com/buzz/from-boldfit-to-origin-indian-startups-raised-about-236-mn-this-week/",
+          "quote": "Confido Health · Health Tech · Healthcare SaaS · B2B · $12.5 Mn · Series A",
+          "relevance": 3,
+          "verified": true
+        }
+      ],
+      "parts": {
+        "fit": 16,
+        "relevance": 21,
+        "recency": 9,
+        "stacked": 0
+      },
+      "score": 46
+    }
+  ],
+  "rejected": [
+    {
+      "company": "SpurIQ",
+      "reason": "Not a buyer (competitor)",
+      "url": "https://freehire.me/jobs/sales-development-representative-spuriq-ai-yzgjsxqa"
+    },
+    {
+      "company": "F22 Labs",
+      "reason": "Does not match the ideal customer",
+      "url": "https://freehire.me/jobs/sales-development-representative-sdr-ai-services-f22-labs-ekwjzopj"
+    },
+    {
+      "company": "Saleshandy (Ikigai Infotech)",
+      "reason": "Not a buyer (competitor)",
+      "url": "https://freehire.me/jobs/head-of-sales-saas-ahmedabad-ikigai-infotech-x33kq56a"
+    },
+    {
+      "company": "Isomorph",
+      "reason": "No date on the source",
+      "url": "https://launchbase.in/articles/indian-startup-funding-weekly-30-november-6-december-2026"
+    },
+    {
+      "company": "OneStack",
+      "reason": "No date on the source",
+      "url": "https://startuptalky.com/indian-startups-funding-investors-data-2026/"
+    },
+    {
+      "company": "Shamrock AI",
+      "reason": "No date on the source",
+      "url": "https://launchbase.in/articles/indian-startup-funding-weekly-12-18-october-2026"
+    }
+  ]
+}

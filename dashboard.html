@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Now: buying intelligence, a prototype for SBL.so</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme:light; --primary:#3659D9; --bg:#F7F8FA; --surface:#fff; --text:#171B26; --muted:#5f6779; --border:#E8EAF0; --ok:#0f6e4b; --ok-bg:#e5f4ee; --warn:#8a5a10; --warn-bg:#fbf1dc; --soft-primary:#eef1fd; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; display:grid; grid-template-columns:240px 1fr; min-height:100vh; }
+  body.collapsed { grid-template-columns:64px 1fr; }
+  h1 { font-size:26px; letter-spacing:-.02em; line-height:1.2; margin:0 0 4px; }
+  h2 { font-size:15px; margin:28px 0 10px; }
+  h3 { font-size:15px; margin:0; }
+  p { margin:4px 0; }
+  a { color:var(--primary); overflow-wrap:anywhere; }
+  .muted { color:var(--muted); }
+  :focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+  aside { background:var(--surface); border-right:1px solid var(--border); padding:12px; position:sticky; top:0; height:100vh; overflow-y:auto; display:flex; flex-direction:column; }
+  .brand { display:flex; align-items:center; gap:8px; font-weight:650; padding:4px 8px 12px; }
+  .brand img { width:28px; height:28px; object-fit:contain; }
+  .group { font-size:11px; letter-spacing:.08em; color:var(--muted); padding:14px 10px 4px; }
+  nav a { display:flex; gap:10px; align-items:center; padding:7px 10px; border-radius:8px; color:var(--text); text-decoration:none; }
+  nav a:hover { background:var(--bg); }
+  nav a[aria-current] { background:var(--soft-primary); color:var(--primary); font-weight:600; }
+  svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
+  .bottom { margin-top:auto; }
+  .collapsed aside .label, .collapsed .group { display:none; }
+  .top { display:flex; gap:12px; align-items:center; justify-content:space-between; padding:10px 24px; background:var(--surface); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:5; }
+  .proto { font-size:12px; font-weight:600; color:var(--primary); background:var(--soft-primary); border-radius:999px; padding:3px 10px; }
+  main { padding:28px 24px 64px; max-width:1120px; width:100%; min-width:0; }
+  button, .btn { font:inherit; font-weight:600; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); padding:8px 14px; cursor:pointer; text-decoration:none; display:inline-flex; gap:6px; align-items:center; min-height:36px; }
+  button:hover:enabled, .btn:hover { border-color:#c9cede; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .primary { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .primary:hover:enabled, a.primary:hover { background:#2c4abb; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px; min-width:0; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .between { justify-content:space-between; align-items:flex-start; }
+  .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:20px; }
+  .metrics b { display:block; font-size:28px; font-variant-numeric:tabular-nums; }
+  .list { display:grid; gap:8px; }
+  .two { display:grid; grid-template-columns:1.3fr 1fr; gap:20px; margin-top:20px; align-items:start; }
+  label { display:block; font-weight:600; margin:14px 0 4px; }
+  input, textarea, select { font:inherit; color:inherit; background:var(--surface); border:1px solid #d5d9e4; border-radius:8px; padding:9px 11px; width:100%; }
+  input[type=checkbox] { width:auto; }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; align-items:center; }
+  .filters input[type=search], .filters select { width:auto; min-width:160px; }
+  .filters label { margin:0; display:flex; gap:6px; align-items:center; }
+  .tag { font-size:12px; font-weight:600; border-radius:6px; padding:1px 8px; background:var(--bg); border:1px solid var(--border); white-space:nowrap; }
+  .ok { background:var(--ok-bg); color:var(--ok); border-color:transparent; }
+  .warn { background:var(--warn-bg); color:var(--warn); border-color:transparent; }
+  .score { font-size:22px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .timeline { list-style:none; margin:0; padding:0; }
+  .timeline li { border-left:2px solid var(--border); padding:0 0 16px 16px; }
+  .guess { border-style:dashed; }
+  .empty { text-align:center; padding:32px 16px; color:var(--muted); }
+  .banner { background:var(--warn-bg); color:var(--warn); border-radius:8px; padding:8px 12px; margin-top:12px; }
+  [hidden] { display:none !important; }
+  #menu { display:none; }
+  main { max-width:1240px; margin:0 auto; }
+  #find { max-width:720px; margin:0 auto; padding-top:4vh; text-align:center; }
+  #find h1 { font-size:clamp(28px,4vw,40px); text-wrap:balance; }
+  #find > p { font-size:16px; max-width:56ch; margin:8px auto 0; }
+  #find form { text-align:left; margin-top:28px; padding:24px; box-shadow:0 12px 40px -24px rgb(23 27 38 / .35); }
+  #find #product { font-size:18px; padding:14px; }
+  #find label:first-child { margin-top:0; }
+  #find .go { width:100%; justify-content:center; min-height:48px; font-size:16px; margin-top:20px; }
+  .textbtn { border:0; background:none; color:var(--primary); padding:4px 0; min-height:32px; }
+  details summary { cursor:pointer; margin-top:12px; color:var(--muted); }
+  .steps { justify-content:center; }
+  #steps { list-style:none; padding:0; }
+  #steps li { padding:3px 0 3px 22px; position:relative; }
+  #steps li::before { content:"\2713"; position:absolute; left:0; color:var(--ok); font-weight:700; }
+  #steps li:last-child { font-weight:600; }
+  #steps li:last-child::before { content:"\25CF"; color:var(--primary); }
+  .split { display:grid; grid-template-columns:minmax(270px,350px) minmax(0,1fr); gap:20px; align-items:start; }
+  .listpane { position:sticky; top:70px; max-height:calc(100vh - 86px); overflow-y:auto; display:grid; gap:8px; align-content:start; padding:2px; }
+  .item { position:relative; display:grid; grid-template-columns:22px minmax(0,1fr) auto; gap:8px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px; }
+  .item:hover { border-color:#c9cede; }
+  .item.on { border-color:var(--primary); background:var(--soft-primary); }
+  .item h3 a { color:var(--text); text-decoration:none; }
+  .item h3 a::after { content:""; position:absolute; inset:0; }
+  .rank { color:var(--muted); font-variant-numeric:tabular-nums; }
+  .item .score { font-size:17px; }
+  .one { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:2px 0; }
+  .detail { display:grid; gap:14px; min-width:0; }
+  .detail h2 { display:flex; gap:10px; align-items:center; margin:0 0 12px; font-size:16px; }
+  .detail h2 span { width:26px; height:26px; flex:none; border-radius:50%; background:var(--primary); color:#fff; display:grid; place-items:center; font-size:13px; }
+  .bar { display:flex; gap:2px; height:6px; background:var(--bg); border-radius:99px; overflow:hidden; margin:8px 0 2px; }
+  .bar i:nth-child(1){ background:var(--text) } .bar i:nth-child(2){ background:var(--primary) } .bar i:nth-child(3){ background:#8fa2ea } .bar i:nth-child(4){ background:var(--ok) }
+  @media (max-width:900px) { .split { grid-template-columns:minmax(0,1fr); } .listpane { position:static; max-height:44vh; } }
+  .steps { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; margin:16px 0 0; counter-reset:s; }
+  .steps li { counter-increment:s; background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:4px 12px 4px 6px; font-weight:600; }
+  .steps li::before { content:counter(s); display:inline-block; width:20px; height:20px; border-radius:50%; background:var(--soft-primary); color:var(--primary); text-align:center; line-height:20px; margin-right:8px; font-size:12px; }
+  dialog { width:100vw; height:100vh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:var(--bg); color:var(--text); overflow-y:auto; }
+  dialog > div { max-width:880px; margin:0 auto; padding:24px 16px 64px; }
+  dialog .card { margin-top:10px; }
+  @media (max-width:900px) { .two { grid-template-columns:1fr; } .metrics { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:700px) {
+    body, body.collapsed { display:block; }
+    aside { position:fixed; z-index:10; left:0; width:240px; transform:translateX(-100%); visibility:hidden; }
+    body.open aside { transform:none; visibility:visible; box-shadow:0 0 0 100vmax rgb(23 27 38 / .35); }
+    #menu { display:inline-flex; }
+    #collapse { display:none; }
+    main { padding:20px 16px 48px; }
+    .top { padding:8px 16px; }
+    button, .btn { min-height:44px; }
+  }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 0; }
+  .chips button { border-radius:999px; min-height:34px; padding:4px 12px; }
+  .chips button b { font-variant-numeric:tabular-nums; color:var(--primary); }
+  .chips button[aria-pressed=true] { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .chips button[aria-pressed=true] b { color:#fff; }
+  .chips button:hover:enabled[aria-pressed=true] { background:#2c4abb; }
+  .track { height:6px; background:var(--soft-primary); border-radius:99px; overflow:hidden; margin:6px 0 12px; }
+  .track i { display:block; height:100%; width:8%; background:var(--primary); border-radius:99px; }
+  .hint { font-size:12px; }
+  kbd { font:600 11px ui-monospace, monospace; border:1px solid var(--border); border-bottom-width:2px; border-radius:4px; padding:0 5px; background:var(--surface); }
+  @media (prefers-reduced-motion:no-preference) {
+    button, .btn, .item, .card, nav a { transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease, background-color .18s ease; }
+    button:hover:enabled, .btn:hover { transform:translateY(-1px); box-shadow:0 6px 16px -10px rgb(23 27 38 / .45); }
+    button:active:enabled, .btn:active { transform:scale(.97); }
+    nav a:hover { transform:translateX(2px); }
+    .item:hover { transform:translateY(-2px); box-shadow:0 12px 24px -18px rgb(23 27 38 / .5); }
+    .listpane.enter .item { animation:rise .4s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i) * 45ms); }
+    .detail > * { animation:rise .35s cubic-bezier(.2,.8,.2,1) both; }
+    .detail > *:nth-child(2) { animation-delay:60ms } .detail > *:nth-child(3) { animation-delay:120ms } .detail > *:nth-child(4) { animation-delay:180ms }
+    .bar i { transform-origin:left; animation:grow .7s cubic-bezier(.2,.8,.2,1) both; }
+    .metrics .card, #find h1, #find > p, #find form, .steps li { animation:rise .45s cubic-bezier(.2,.8,.2,1) both; }
+    #find > p { animation-delay:60ms } #find form { animation-delay:120ms }
+    .steps li:nth-child(2) { animation-delay:80ms } .steps li:nth-child(3) { animation-delay:160ms } .steps li:nth-child(4) { animation-delay:240ms }
+    #steps li { animation:rise .35s ease-out both; }
+    #steps li:last-child::before { animation:blink 1s steps(2) infinite; }
+    .track i { transition:width .8s cubic-bezier(.2,.8,.2,1); background-image:linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .55) 50%, transparent 70%); background-size:200% 100%; animation:sweep 1.4s linear infinite; }
+    .pop { animation:pop .35s cubic-bezier(.3,1.6,.5,1); }
+  }
+  @keyframes rise { from { transform:translateY(14px) } }
+  @keyframes grow { from { transform:scaleX(0) } }
+  @keyframes blink { 50% { visibility:hidden } }
+  @keyframes sweep { to { background-position:-200% 0 } }
+  @keyframes pop { 50% { transform:scale(1.12) } }
+  body, button, input, textarea, select { font-family:"Space Grotesk", system-ui, sans-serif; }
+  h1, h2, h3, .brand .label { font-family:"Archivo Black", "Space Grotesk", system-ui, sans-serif; font-weight:400; letter-spacing:-.01em; }
+  /* neobrutalism: hard black rules, square corners, offset shadows, grid paper. Brand colours unchanged. */
+  :root { --border:#171B26; }
+  body { background-color:var(--bg); background-image:linear-gradient(#e4e8f6 1px, transparent 1px), linear-gradient(90deg, #e4e8f6 1px, transparent 1px); background-size:24px 24px; }
+  h1, h2, .group { text-transform:uppercase; }
+  .card, .item, .banner, button, .btn, input, textarea, select, .tag, .chips button, .steps li, nav a, kbd { border-radius:0; }
+  .card, .item, .banner, button, .btn, input, textarea, select, .chips button, .steps li { border:2px solid var(--border); }
+  aside { border-right:3px solid var(--border); }
+  .top { border-bottom:3px solid var(--border); }
+  .brand { background:var(--primary); color:#fff; border:2px solid var(--border); box-shadow:4px 4px 0 var(--border); padding:8px; margin-bottom:8px; }
+  .brand img { filter:brightness(0) invert(1); }
+  .collapsed .brand { padding:4px; }
+  nav a { border:2px solid transparent; }
+  nav a[aria-current] { background:var(--primary); color:#fff; border-color:var(--border); box-shadow:3px 3px 0 var(--border); }
+  .card, .item { box-shadow:5px 5px 0 var(--border); }
+  button, .btn, .chips button { box-shadow:3px 3px 0 var(--border); }
+  button:hover:enabled, .btn:hover { transform:translate(-1px,-1px); box-shadow:5px 5px 0 var(--border); border-color:var(--border); }
+  button:active:enabled, .btn:active { transform:translate(3px,3px); box-shadow:0 0 0 var(--border); }
+  .textbtn, .textbtn:hover:enabled { border:0; box-shadow:none; text-decoration:underline; }
+  .item:hover { transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--border); border-color:var(--border); }
+  .item.on { border-color:var(--border); background:var(--soft-primary); box-shadow:6px 6px 0 var(--primary); }
+  .listpane { padding:2px 10px 10px 2px; gap:14px; }
+  .detail > .card:first-child { background:var(--soft-primary); }
+  .detail h2 span { border-radius:0; border:2px solid var(--border); }
+  #find form { box-shadow:9px 9px 0 var(--primary); }
+  .proto { background:var(--ok-bg); color:var(--text); border:2px solid var(--border); border-radius:0; box-shadow:3px 3px 0 var(--border); }
+  .tag { border:1.5px solid currentColor; }
+  .bar { height:10px; border:2px solid var(--border); border-radius:0; }
+  .track { border:2px solid var(--border); border-radius:0; height:12px; }
+  .track i, .steps li::before { border-radius:0; }
+  nav a { transition:transform .18s ease; }
+</style>
+</head>
+<body>
+<aside id="side">
+  <div class="brand"><img src="https://sbl.so/wp-content/uploads/2025/11/FLXmDEQS2udAlMb8aorSbG2meg.avif" alt="" onerror="this.remove()"><span class="label">Sbl.so Why Now</span></div>
+  <nav id="nav" aria-label="Main"></nav>
+</aside>
+<div style="min-width:0">
+  <div class="top">
+    <div class="row">
+      <button id="menu" aria-label="Open navigation">Menu</button>
+      <button id="collapse" aria-label="Collapse sidebar">&#8942;</button>
+      <span class="proto">Hackathon prototype, not an official SBL product</span>
+    </div>
+    <a class="btn primary" href="#find">+ New Search</a>
+  </div>
+  <main>
+    <p class="banner" id="message" role="alert" hidden></p>
+    <section id="find" hidden>
+      <h1>Who has a reason to buy from you right now?</h1>
+      <p class="muted">Paste your website. We work out who you sell to, find companies with a fresh reason to buy, and help you write to the right person.</p>
+      <form id="form" class="card">
+        <label for="product">Your website, or describe what you sell</label>
+        <textarea id="product" rows="1" required maxlength="2000" autocomplete="off" placeholder="yourcompany.com"></textarea>
+        <label for="icp">Ideal customer (optional: leave blank and we work it out)</label>
+        <textarea id="icp" rows="2" maxlength="500" autocomplete="off"></textarea>
+        <button type="button" id="suggest" class="textbtn">Suggest from my website</button>
+        <details><summary>Sender email for Gmail drafts (optional)</summary>
+          <label for="from">Your email, for drafts (kept in this browser)</label>
+          <input id="from" type="email" autocomplete="email">
+        </details>
+        <button class="primary go" id="go">Find companies</button>
+        <div style="text-align:center"><button type="button" id="saved" class="textbtn">Open last saved run</button></div>
+        <div id="progress" aria-live="polite" hidden><h2>Researching <span class="muted" id="clock"></span></h2><div class="track" aria-hidden="true"><i id="meter"></i></div><ol id="steps"></ol></div>
+      </form>
+      <ol class="steps" aria-label="How it works"><li>Your website</li><li>Companies with a reason</li><li>Right person</li><li>Review and send</li></ol>
+    </section>
+    <section id="view"></section>
+  </main>
+</div>
+
+<dialog id="why" aria-label="What we look for, and why"></dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let runs = [], current = null, timer;
+const openedAt = Date.now(); // every open starts fresh; earlier searches stay under Saved Runs
+
+// Everything from the web or the model is set as text, never as HTML.
+function el(tag, props = {}, ...kids) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids.filter((k) => k !== null && k !== undefined && k !== false));
+  return node;
+}
+const store = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+let savedList = store.get("savedCompanies", []);
+const say = (t) => { $("message").textContent = t; $("message").hidden = !t; };
+const safe = (url) => /^https?:\/\//i.test(url ?? "");
+const link = (url, text) => safe(url) ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer", textContent: text ?? new URL(url).hostname.replace("www.", "") }) : el("span", { textContent: "no link" });
+const newest = (l) => [...l.signals].sort((a, b) => a.age - b.age)[0];
+const conf = (s) => el("span", { className: `tag ${s.verified ? "ok" : "warn"}`, textContent: s.verified ? "Verified source" : "Needs check" });
+const empty = (title, text) => el("div", { className: "card empty" }, el("h3", { textContent: title }), el("p", { textContent: text }), el("a", { className: "btn primary", href: "#find", textContent: "New search" }));
+const when = (r) => new Date(r.at).toLocaleString();
+const website = (l) => (l.domain ? link(`https://${String(l.domain).replace(/^https?:\/\//, "")}`) : el("span", { className: "muted", textContent: "Website not confirmed" }));
+
+function saveButton(lead) {
+  const has = () => savedList.some((x) => x.company === lead.company);
+  const b = el("button", { type: "button" });
+  const label = () => { b.textContent = has() ? "Saved ✓" : "Save company"; b.ariaPressed = String(has()); };
+  b.onclick = () => {
+    savedList = has() ? savedList.filter((x) => x.company !== lead.company) : [...savedList, lead];
+    store.set("savedCompanies", savedList);
+    label();
+    b.classList.remove("pop");
+    void b.offsetWidth;
+    b.classList.add("pop");
+  };
+  label();
+  return b;
+}
+
+function companyCard(lead, source) {
+  const s = newest(lead);
+  return el("article", { className: "card" },
+    el("div", { className: "row between" },
+      el("div", {},
+        el("h3", {}, el("a", { href: `#company/${source}/${encodeURIComponent(lead.company)}`, textContent: lead.company })),
+        el("p", { className: "muted" }, website(lead), ` · ${lead.country ?? "Location not captured"} · Employees: ${lead.size ?? "unconfirmed"}`)),
+      el("div", { className: "row" }, el("span", { className: "score", textContent: String(lead.score) }), saveButton(lead))),
+    el("p", {}, el("span", { className: "tag", textContent: s.type }), ` ${s.date}: ${s.text}`),
+    el("p", { className: "muted", textContent: `Why it may matter (our inference): ${String(lead.why ?? "not stated").replace(/^inference:\s*/i, "")}` }),
+    el("div", { className: "row" }, conf(s), "Source: ", link(s.url), lead.signals.every((x) => x.direct === false) && el("span", { className: "tag warn", textContent: "Indirect link" })),
+    el("div", { className: "row", style: "margin-top:10px" }, el("a", { className: "btn", href: `#company/${source}/${encodeURIComponent(lead.company)}`, textContent: "Find the person and write \u2192" })));
+}
+
+const leadsOf = (source) => (source === "list" ? savedList : current?.leads ?? []);
+
+let filter = {}, listTop = 0, lastView = "";
+
+function countUp(value) {
+  const node = el("span", { className: "score", textContent: `${value}/100` });
+  if (!matchMedia("(prefers-reduced-motion: no-preference)").matches) return node;
+  const began = performance.now();
+  const frame = (t) => {
+    const k = Math.min(1, (t - began) / 600);
+    node.textContent = `${Math.round(value * (1 - (1 - k) ** 3))}/100`;
+    if (k < 1) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  return node;
+}
+
+// Up and down move through the ranked list, like an inbox.
+addEventListener("keydown", (e) => {
+  if (!["ArrowUp", "ArrowDown"].includes(e.key) || e.target.closest("input, textarea, select, dialog")) return;
+  const links = [...document.querySelectorAll(".listpane h3 a")];
+  const at = links.findIndex((a) => a.closest(".item").classList.contains("on"));
+  const next = links[at + (e.key === "ArrowDown" ? 1 : -1)];
+  if (!next) return;
+  e.preventDefault();
+  location.hash = next.hash;
+});
+
+function workspace(selected, detail) {
+  if (filter.run !== current) { filter = { run: current, q: "", type: "", only: false, sort: "rank" }; listTop = 0; }
+  const q = el("input", { type: "search", placeholder: "Filter by name", ariaLabel: "Filter by name", value: filter.q });
+  const sort = el("select", { ariaLabel: "Sort by" }, ...[["rank", "Best rank"], ["score", "Highest score"], ["date", "Newest signal"]].map(([value, textContent]) => el("option", { value, textContent })));
+  sort.value = filter.sort;
+  const list = el("div", { className: "listpane" });
+  list.onscroll = () => (listTop = list.scrollTop);
+  const draw = () => {
+    Object.assign(filter, { q: q.value, sort: sort.value });
+    const shown = current.leads.filter((l) => l.company.toLowerCase().includes(q.value.toLowerCase()) && (!filter.type || l.signals.some((s) => s.type === filter.type)) && (!filter.only || l.signals.some((s) => s.verified)));
+    if (sort.value === "score") shown.sort((a, b) => b.score - a.score);
+    if (sort.value === "date") shown.sort((a, b) => newest(a).age - newest(b).age);
+    list.replaceChildren(...(shown.length ? shown.map((l, i) => {
+      const n = newest(l);
+      return el("article", { className: `item${l.company === selected ? " on" : ""}`, style: `--i:${Math.min(i, 10)}` },
+        el("span", { className: "rank", textContent: String(current.leads.indexOf(l) + 1) }),
+        el("div", { style: "min-width:0" },
+          el("h3", {}, el("a", { href: `#company/run/${encodeURIComponent(l.company)}`, textContent: l.company })),
+          el("p", { className: "one", textContent: `${n.type} · ${n.date}` }),
+          el("p", { className: "muted one", textContent: n.text }),
+          el("div", { className: "row" }, conf(n), l.signals.every((x) => x.direct === false) && el("span", { className: "tag warn", textContent: "Indirect link" }))),
+        el("b", { className: "score", textContent: String(l.score) }));
+    }) : [el("p", { className: "muted", textContent: "No company matches these filters." })]));
+  };
+  const count = (test) => current.leads.filter(test).length;
+  const chips = el("div", { className: "chips", role: "group", ariaLabel: "Filter companies" });
+  const chip = (label, n, active, apply) => {
+    const button = el("button", { type: "button", ariaPressed: String(active()) }, el("b", { textContent: `${n} ` }), label);
+    button.onclick = () => {
+      apply();
+      list.classList.add("enter");
+      draw();
+      drawChips();
+    };
+    return button;
+  };
+  const drawChips = () => chips.replaceChildren(
+    chip("All", current.leads.length, () => !filter.type && !filter.only, () => Object.assign(filter, { type: "", only: false })),
+    chip("Verified", count((l) => l.signals.some((x) => x.verified)), () => filter.only, () => (filter.only = !filter.only)),
+    ...[...new Set(current.leads.flatMap((l) => l.signals.map((x) => x.type)))].map((t) =>
+      chip(t, count((l) => l.signals.some((x) => x.type === t)), () => filter.type === t, () => (filter.type = filter.type === t ? "" : t))));
+  [q, sort].forEach((c) => (c.oninput = draw));
+  // animate the list when a run is first shown, not on every click inside it
+  if (!filter.shown) list.classList.add("enter");
+  filter.shown = true;
+  draw();
+  drawChips();
+  requestAnimationFrame(() => (list.scrollTop = listTop));
+  return [
+    el("div", { className: "row between" }, el("h1", { textContent: `${current.leads.length} companies with a reason to look` }), el("button", { type: "button", textContent: "What we look for \u25BE", onclick: () => openWhy(current) })),
+    el("p", { className: "muted", textContent: `${current.product} · ${current.icpSuggested ? "Suggested ideal customer: " : ""}${current.icp}` }),
+    el("p", { className: "banner", textContent: current.live ? "Results from the search you just ran." : `Saved run from ${when(current)}, not live.` }),
+    current.widened && el("p", { className: "banner", textContent: `Too few matched exactly, so the search widened to ${current.widened}.` }),
+    chips,
+    el("div", { className: "filters" }, q, sort, el("span", { className: "muted hint" }, "Hires and leaders in the buying team rank first. Browse with ", el("kbd", { textContent: "\u2191" }), " ", el("kbd", { textContent: "\u2193" }))),
+    el("div", { className: "split" }, list, detail),
+    el("h2", { textContent: `Left out (${current.rejected.length})` }),
+    el("details", { className: "card" }, el("summary", { textContent: "Show rejected candidates and reasons" }), el("ul", {}, ...current.rejected.map((x) => el("li", {}, `${x.company}: ${x.reason}. `, link(x.url))))),
+  ];
+}
+
+const views = {
+  overview() {
+    const mine = runs.filter((r) => Date.parse(r.at) >= openedAt);
+    const earlier = runs.length - mine.length;
+    const all = new Map(mine.flatMap((r) => r.leads).map((l) => [l.company, l]));
+    const hour = new Date().getHours();
+    const metric = (n, name) => el("div", { className: "card" }, el("b", { textContent: String(n) }), el("span", { className: "muted", textContent: name }));
+    return [
+      el("h1", { textContent: `Good ${hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}.` }),
+      el("p", { className: "muted", textContent: "Discover companies with a reason to buy now." }),
+      el("div", { className: "metrics" }, metric(all.size, "Companies discovered"), metric([...all.values()].filter((l) => l.score >= 70).length, "Strong signals (score 70+)"), metric(savedList.length, "Saved companies"), metric(mine.length, "Searches this session")),
+      el("h2", { textContent: "This session" }),
+      ...(mine.length ? mine.map(runRow) : [empty("No searches yet", "Run your first search to see companies here.")]),
+      earlier > 0 && el("p", {}, el("a", { href: "#runs", textContent: `${earlier} earlier ${earlier === 1 ? "search is" : "searches are"} in Saved Runs` })),
+    ];
+  },
+  companies() {
+    if (!current?.leads.length) return [el("h1", { textContent: "Companies" }), empty("No companies yet", "Run a search, or open one from Saved Runs.")];
+    return views.company("run", encodeURIComponent(current.leads[0].company));
+  },
+  signals() {
+    const rows = (current?.leads ?? []).flatMap((l) => l.signals.map((s) => ({ l, s }))).sort((a, b) => a.s.age - b.s.age);
+    return [el("h1", { textContent: "Buying signals" }), el("p", { className: "muted", textContent: "Every dated event in the open run, newest first." }),
+      el("div", { className: "list", style: "margin-top:16px" }, ...(rows.length ? rows.map(({ l, s }) => el("div", { className: "card" },
+        el("p", {}, el("span", { className: "tag", textContent: s.type }), ` ${s.date} · `, el("a", { href: `#company/run/${encodeURIComponent(l.company)}`, textContent: l.company })),
+        el("p", { textContent: s.text }), el("div", { className: "row" }, conf(s), link(s.url)))) : [empty("No signals yet", "Run a search or open a saved run.")]))];
+  },
+  lists() {
+    return [el("h1", { textContent: "Saved companies" }), el("p", { className: "muted", textContent: "Kept in this browser only." }),
+      el("div", { className: "list", style: "margin-top:16px" }, ...(savedList.length ? savedList.map((l) => companyCard(l, "list")) : [empty("Nothing saved yet", "Use Save company on any result.")]))];
+  },
+  runs() {
+    return [el("h1", { textContent: "Saved runs" }), el("p", { className: "muted", textContent: "Past searches saved on this computer." }),
+      el("div", { className: "list", style: "margin-top:16px" }, ...(runs.length ? runs.map(runRow) : [empty("No saved runs", "Each search is saved automatically.")]))];
+  },
+  company(source, name) {
+    const lead = leadsOf(source).find((l) => l.company === decodeURIComponent(name ?? ""));
+    if (!lead) return [empty("Company not found", "Open it again from the results.")];
+    const role = current?.plan.contactRole;
+    const contact = el("div", { ariaLive: "polite" });
+    const to = el("input", { id: "to", type: "email", autocomplete: "off" });
+    const subject = el("input", { id: "subject", maxLength: 200, value: `A question about ${lead.company}` });
+    const body = el("textarea", { id: "body", rows: 8, maxLength: 5000, value: lead.angle ?? "" });
+    const status = el("p", { role: "status" });
+    const find = el("button", { type: "button", textContent: "Find the right person" });
+    find.onclick = async () => {
+      find.disabled = true;
+      contact.replaceChildren(el("p", { textContent: "Asking Hunter..." }));
+      const res = await fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ company: lead.company, domain: lead.domain, role }) }).catch(() => null);
+      const d = await res?.json().catch(() => null);
+      find.disabled = false;
+      if (!res?.ok || !d) return contact.replaceChildren(el("p", { textContent: d?.error ?? "Could not reach the server." }));
+      if (d.contact) {
+        to.value = d.contact.email;
+        body.value = `Hi ${d.contact.name.split(" ")[0]},\n\n${lead.angle ?? ""}`;
+      }
+      contact.replaceChildren(
+        el("p", { textContent: d.contact ? `${d.contact.name}, ${d.contact.title}. Filled in below.` : "No personal email found. Type an address below." }),
+        el("p", { className: "muted", textContent: `From Hunter${d.certain ? "" : ", matched by name so needs check"}. Company size: ${d.size ?? "not given"}.` }));
+    };
+    const profiles = el("div", { ariaLive: "polite" });
+    const linkedin = el("button", { type: "button", textContent: "Find on LinkedIn" });
+    linkedin.onclick = async () => {
+      linkedin.disabled = true;
+      profiles.replaceChildren(el("p", { textContent: "Asking Exa..." }));
+      const res = await fetch("/api/people", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ company: lead.company, role }) }).catch(() => null);
+      const d = await res?.json().catch(() => null);
+      linkedin.disabled = false;
+      if (!res?.ok || !d) return profiles.replaceChildren(el("p", { textContent: d?.error ?? "Could not reach the server." }));
+      profiles.replaceChildren(
+        ...(d.people.length ? d.people.map((p) => el("p", {}, link(p.url, p.title), " ", el("span", { className: `tag ${p.mentions ? "" : "warn"}`, textContent: p.mentions ? "mentions the company" : "company not mentioned" }))) : [el("p", { textContent: "No public profile found." })]),
+        el("p", { className: "muted", textContent: "Public profiles found through Exa. Confirm the person still works there." }));
+    };
+    const coverage = el("div", { ariaLive: "polite" });
+    const check = el("button", { type: "button", textContent: "Cross-check on trusted sites" });
+    check.onclick = async () => {
+      check.disabled = true;
+      coverage.replaceChildren(el("p", { textContent: "Searching Inc42, YourStory, Entrackr, Tracxn, Crunchbase and Glassdoor..." }));
+      const res = await fetch("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ company: lead.company, signal: newest(lead).text }) }).catch(() => null);
+      const d = await res?.json().catch(() => null);
+      check.disabled = false;
+      if (!res?.ok || !d) return coverage.replaceChildren(el("p", { textContent: d?.error ?? "Could not reach the server." }));
+      coverage.replaceChildren(
+        ...(d.pages.length ? d.pages.map((p) => el("p", {}, link(p.url, p.title), ` \u00b7 ${new URL(p.url).hostname.replace("www.", "")}${p.date ? ` \u00b7 ${p.date}` : ""}`)) : [el("p", { textContent: "No page on these sites names this company." })]),
+        el("p", { className: "muted", textContent: "These pages name the company. Open one to confirm the event itself." }));
+    };
+    const send = el("button", { type: "button", className: "primary", textContent: "Send email" });
+    send.onclick = async () => {
+      if (!to.value.trim()) return (status.textContent = "Add who it goes to.");
+      if (!confirm(`Send this email to ${to.value.trim()} from your Gmail?`)) return;
+      send.disabled = true;
+      status.textContent = "Sending...";
+      const res = await fetch("/api/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ to: to.value.trim(), subject: subject.value, body: body.value }) }).catch(() => null);
+      const d = await res?.json().catch(() => null);
+      status.textContent = res?.ok && d?.sent ? `Sent to ${d.to} from ${d.from}.` : (d?.error ?? "Could not reach the server.");
+      send.disabled = Boolean(res?.ok);
+    };
+    const gmail = el("button", { type: "button", textContent: "Open in Gmail instead" });
+    gmail.onclick = () => open(`https://mail.google.com/mail/?${new URLSearchParams({ view: "cm", fs: "1", to: to.value.trim(), su: subject.value, body: body.value, ...($("from").value.trim() && { authuser: $("from").value.trim() }) })}`, "_blank", "noopener");
+    const copy = el("button", { type: "button", textContent: "Copy message" });
+    copy.onclick = () => navigator.clipboard.writeText(body.value).then(() => (copy.textContent = "Copied"), () => (copy.textContent = "Copy failed"));
+    const p = lead.parts;
+    const step = (n, title, ...kids) => el("section", { className: "card" }, el("h2", {}, el("span", { textContent: n }), title), ...kids);
+    const detail = el("div", { className: "detail" },
+      el("section", { className: "card" },
+        el("div", { className: "row between" },
+          el("div", {}, el("h2", { textContent: lead.company, style: "margin:0;font-size:22px" }), el("p", { className: "muted" }, website(lead), ` · ${lead.country ?? "Location not captured"} · Employees: ${lead.size ?? "unconfirmed"}`)),
+          el("div", { className: "row" }, countUp(lead.score), saveButton(lead))),
+        el("div", { className: "bar", ariaHidden: "true" }, ...[p.fit, p.relevance, p.recency, p.stacked].map((v) => el("i", { style: `width:${v}%` }))),
+        el("p", { className: "muted", textContent: `Fit ${p.fit}/40, relevance ${p.relevance}/35, recency ${p.recency}/25${p.stacked ? ", two signal types +10" : ""}.` })),
+      step("1", "Check the proof",
+        el("ul", { className: "timeline" }, ...[...lead.signals].sort((a, b) => a.age - b.age).map((s) => el("li", {}, el("p", {}, el("strong", { textContent: s.date }), " ", el("span", { className: "tag", textContent: s.type }), " ", conf(s)), el("p", { textContent: s.text }), s.quote && el("p", { className: "muted", textContent: `"${s.quote}"` }), el("p", {}, "Evidence: ", link(s.url))))),
+        check, coverage,
+        el("div", { className: "card guess", style: "margin-top:14px" }, el("p", {}, el("strong", { textContent: "Our interpretation" })), el("p", { textContent: String(lead.why ?? "not stated").replace(/^inference:\s*/i, "") }), el("p", { className: "muted", textContent: lead.fitReason ?? "" }))),
+      step("2", "Find the person", el("p", { className: "muted", textContent: `Who to contact: ${role ?? "the decision maker"}.` }), el("div", { className: "row" }, find, linkedin), contact, profiles),
+      step("3", "Review and send", el("label", { htmlFor: "to", textContent: "To" }), to, el("label", { htmlFor: "subject", textContent: "Subject" }), subject, el("label", { htmlFor: "body", textContent: "Message" }), body,
+        el("p", { className: "muted", textContent: "Read it before you send. Nothing goes without your confirmation." }), el("div", { className: "row", style: "margin-top:12px" }, send, gmail, copy), status));
+    if (source === "run") return workspace(lead.company, detail);
+    return [el("p", {}, el("a", { href: "#lists", textContent: "← Back to saved companies" })), detail];
+  },
+};
+
+// The reasoning before the search: pain, visible event, suggested search. Editable.
+function openWhy(r) {
+  const rows = r.plan.triggers.map((t, i) => el("div", { className: "card" }, el("h3", { textContent: t.pain }),
+    el("label", { htmlFor: `ev${i}`, textContent: "Event we look for" }), el("textarea", { id: `ev${i}`, rows: 2, value: t.event ?? "" }),
+    el("label", { htmlFor: `q${i}`, textContent: "Search we suggest to the AI" }), el("textarea", { id: `q${i}`, rows: 2, value: t.query ?? "" })));
+  const close = el("button", { type: "button", textContent: "Close" });
+  close.onclick = () => $("why").close();
+  const again = el("button", { type: "button", className: "primary", textContent: "Search again with my changes", style: "margin-top:16px" });
+  again.onclick = () => {
+    if ($("go").disabled) return;
+    const plan = { ...r.plan, triggers: r.plan.triggers.map((t, i) => ({ ...t, event: $(`ev${i}`).value, query: $(`q${i}`).value })) };
+    $("product").value = r.product;
+    $("icp").value = r.icp;
+    $("why").close();
+    location.hash = "find";
+    start(plan);
+  };
+  $("why").replaceChildren(el("div", {}, el("div", { className: "row between" }, el("h2", { textContent: "What we look for, and why", style: "margin:0" }), close), el("p", { className: "muted", textContent: r.plan.product }), ...rows, again));
+  $("why").showModal();
+}
+
+function runRow(r) {
+  const open = el("button", { type: "button", textContent: "Open" });
+  open.onclick = () => { current = r; location.hash = "companies"; };
+  return el("div", { className: "card row between" }, el("div", {}, el("h3", { textContent: r.product }), el("p", { className: "muted", textContent: `${r.icp} · ${r.leads.length} companies · ${when(r)}` })), open);
+}
+
+const ICON = { overview: "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z", find: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3", companies: "M6 22V4h12v18M3 22h18M10 8h4M10 12h4M10 16h4", signals: "M22 12h-4l-3 9L9 3l-3 9H2", lists: "M19 21l-7-4-7 4V3h14z", runs: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l4 2" };
+const NAV = [["WORKSPACE"], ["find", "Find Companies"], ["companies", "Companies"], ["signals", "Buying Signals"], ["lists", "Saved Lists"], ["HISTORY"], ["runs", "Saved Runs"], ["overview", "Overview"]];
+$("nav").append(...NAV.map(([id, name]) => {
+  if (!name) return el("div", { className: "group", textContent: id });
+  const a = el("a", { href: `#${id}`, title: name, ariaLabel: name });
+  a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[id]}"/></svg>`; // fixed strings only
+  a.append(el("span", { className: "label", textContent: name }));
+  return a;
+}));
+
+function route() {
+  const [name, a, b] = (location.hash.slice(1) || "find").split("/");
+  const view = views[name] || name === "find" ? name : "find";
+  document.body.classList.remove("open");
+  $("find").hidden = view !== "find";
+  $("view").hidden = view === "find";
+  if (view !== "find") $("view").replaceChildren(...views[view](a, b).filter(Boolean));
+  for (const link of $("nav").querySelectorAll("a")) link.toggleAttribute("aria-current", link.hash === `#${view === "company" ? "companies" : view}`);
+  const inList = ["companies", "company"].includes(view) && ["companies", "company"].includes(lastView);
+  lastView = view;
+  if (!inList) return scrollTo(0, 0);
+  const on = document.querySelector(".item.on");
+  on?.scrollIntoView({ block: "nearest" });
+  if (innerWidth <= 900) document.querySelector(".detail")?.scrollIntoView();
+}
+
+async function loadRuns() {
+  const res = await fetch("/api/runs").catch(() => null);
+  if (!res?.ok) return say("Could not load saved runs. Is the server running?");
+  runs = await res.json();
+}
+
+async function start(plan) {
+  if ($("go").disabled) return;
+  const product = $("product").value.trim(), icp = $("icp").value.trim();
+  if (!product) return say("Enter your website or describe what you sell.");
+  say("");
+  $("steps").replaceChildren();
+  $("meter").style.width = "8%";
+  $("progress").hidden = false;
+  $("go").disabled = true;
+  const began = Date.now();
+  timer = setInterval(() => ($("clock").textContent = `${Math.round((Date.now() - began) / 1000)}s, usually 1 to 3 minutes`), 1000);
+  let result = null;
+  try {
+    const res = await fetch("/api/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ product, icp, plan }) });
+    if (!res.ok) throw new Error(await res.text());
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += value;
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+      for (const line of lines.filter(Boolean)) {
+        const msg = JSON.parse(line);
+        if (msg.step) $("steps").append(el("li", { textContent: msg.step }));
+        for (const t of msg.plan?.triggers ?? []) $("steps").append(el("li", { className: "muted", textContent: `Looking for: ${t.event}` }));
+        if (msg.step) $("meter").style.width = `${Math.min(94, $("steps").querySelectorAll("li:not(.muted)").length * 22)}%`;
+        if (msg.result) result = msg.result;
+        if (msg.error) say(msg.error);
+      }
+    }
+  } catch (e) {
+    say(e.message || "Could not reach the server.");
+  }
+  clearInterval(timer);
+  $("progress").hidden = true;
+  $("go").disabled = false;
+  if (result) {
+    current = { ...result, live: true };
+    await loadRuns();
+    location.hash = "companies";
+  }
+}
+
+$("suggest").onclick = async () => {
+  if (!$("product").value.trim()) return say("Enter your website or product first.");
+  say("");
+  $("suggest").disabled = true;
+  $("suggest").textContent = "Reading your website...";
+  const res = await fetch("/api/icp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ product: $("product").value.trim() }) }).catch(() => null);
+  const d = await res?.json().catch(() => null);
+  $("suggest").disabled = false;
+  $("suggest").textContent = "Suggest from my website";
+  if (!res?.ok || !d?.icp) return say(d?.error ?? "Could not suggest one. Type your ideal customer.");
+  $("icp").value = d.icp;
+};
+$("form").onsubmit = (e) => { e.preventDefault(); start(); };
+$("saved").onclick = () => {
+  const last = runs.find((r) => r.leads.length >= 5);
+  if (!last) return say("No saved run is available yet.");
+  current = last;
+  location.hash = "companies";
+};
+$("from").value = (() => { try { return localStorage.getItem("from") ?? ""; } catch { return ""; } })();
+$("from").onchange = () => { try { localStorage.setItem("from", $("from").value.trim()); } catch {} };
+$("menu").onclick = () => document.body.classList.toggle("open");
+$("collapse").onclick = () => document.body.classList.toggle("collapsed");
+addEventListener("keydown", (e) => e.key === "Escape" && document.body.classList.remove("open"));
+addEventListener("hashchange", () => { say(""); route(); });
+loadRuns().then(route);
+</script>
+</body>
+</html>

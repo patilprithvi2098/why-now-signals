@@ -1,0 +1,12 @@
+.env*
+runs/
+node_modules/
+test-results/
+test-results-screens/
+playwright-report/
+qa/
+why-now-signals/
+.vercel
+spike.mjs
+company.md
+icp.md
