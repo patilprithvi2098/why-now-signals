@@ -2,7 +2,7 @@
 // Mesa key:  node --env-file=.env.local server.mjs
 // Own key:   USE_BACKUP=1 node --env-file=.env.local server.mjs
 import { createServer } from "node:http";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { makeGate } from "./gate.mjs";
 import { readFile, readdir } from "node:fs/promises";
 
 if (process.env.USE_BACKUP) {
@@ -22,7 +22,7 @@ let busy = false;
 
 const send = (res, status, type, body) => res.writeHead(status, { "content-type": `${type}; charset=utf-8` }).end(body);
 
-const sha = (text) => createHash("sha256").update(String(text ?? "")).digest();
+const gate = makeGate(process.env.APP_PASSCODE);
 
 // Some hosts read the body before we do, so take theirs when it is already there.
 async function* chunks(req) {
@@ -39,10 +39,12 @@ async function* chunks(req) {
 export async function handler(req, res) {
   if (process.env.VERCEL) {
     // Public host: nothing that spends a key or sends mail runs without the team passcode.
-    const code = process.env.APP_PASSCODE ?? "";
-    if (code.length < 8 || !timingSafeEqual(sha(req.headers["x-passcode"]), sha(code))) {
+    const address = req.headers["x-real-ip"] ?? String(req.headers["x-forwarded-for"] ?? "").split(",")[0];
+    const verdict = gate(req.headers["x-passcode"], address);
+    if (verdict !== "ok") {
       await new Promise((r) => setTimeout(r, 800));
-      return send(res, 401, "application/json", '{"error":"Wrong or missing passcode."}');
+      const [status, error] = verdict === "locked" ? [429, "Too many wrong passcodes. Wait 10 minutes."] : [401, "Wrong or missing passcode."];
+      return send(res, status, "application/json", JSON.stringify({ error }));
     }
   } else if (!/^(localhost|127\.0\.0\.1):\d+$/.test(req.headers.host ?? "")) {
     // Blocks other websites from reaching this server and spending the key.

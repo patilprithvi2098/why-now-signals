@@ -6,7 +6,7 @@ const OUT = "why-now-signals";
 const NOTE = "Live search, contact lookup, cross-check and sending need the team passcode.";
 for (const old of ["index.html", "app.html", "hero.js", "runs.json"]) rmSync(`${OUT}/${old}`, { force: true });
 for (const dir of ["public", "api", "lib"]) mkdirSync(`${OUT}/${dir}`, { recursive: true });
-for (const f of ["server", "pipeline", "contact", "mail", "exa"]) copyFileSync(`${f}.mjs`, `${OUT}/lib/${f}.mjs`);
+for (const f of ["server", "gate", "pipeline", "contact", "mail", "exa"]) copyFileSync(`${f}.mjs`, `${OUT}/lib/${f}.mjs`);
 for (const route of ["run", "icp", "send", "people", "check", "contact"]) writeFileSync(`${OUT}/api/${route}.mjs`, 'import { handler } from "../lib/server.mjs";\nexport default handler;\n');
 const { dependencies } = JSON.parse(readFileSync("package.json", "utf8"));
 writeFileSync(`${OUT}/package.json`, JSON.stringify({ private: true, type: "module", dependencies: { nodemailer: dependencies.nodemailer } }, null, 2) + "\n");
@@ -40,6 +40,7 @@ window.fetch = async (url, opts) => {
   const code = sessionStorage.getItem("passcode") || prompt("Team passcode for live features:");
   if (!code) return refuse(${JSON.stringify(NOTE)});
   const res = await realFetch(url, { ...opts, headers: { ...opts.headers, "x-passcode": code } });
+  if (res.status === 429) { sessionStorage.removeItem("passcode"); return refuse("Too many wrong passcodes. Wait 10 minutes."); }
   if (res.status === 401) { sessionStorage.removeItem("passcode"); return refuse("Wrong passcode, or the keys are not set up yet."); }
   sessionStorage.setItem("passcode", code);
   return res;
@@ -48,8 +49,8 @@ window.fetch = async (url, opts) => {
 <script>
 const $`;
 app = swap(app, "<script>\nconst $", wrapper);
-app = swap(app, "runs = await res.json();", 'runs = [...store.get("myRuns", []), ...(await res.json())];');
-app = swap(app, "current = { ...result, live: true };", 'current = { ...result, live: true };\n    store.set("myRuns", [result, ...store.get("myRuns", [])].slice(0, 10));');
+app = swap(app, "runs = await res.json();", 'runs = [...savedRuns(), ...(await res.json())];');
+app = swap(app, "current = { ...result, live: true };", 'current = { ...result, live: true };\n    store.set("myRuns", [result, ...savedRuns()].slice(0, 10));');
 writeFileSync(`${OUT}/public/app.html`, app);
 
 // the newest good run for each product
@@ -60,5 +61,5 @@ for (const f of readdirSync("runs").sort().reverse()) {
   if (r.leads.length >= 5 && !seen.has(r.product)) { seen.add(r.product); runs.push(r); }
 }
 writeFileSync(`${OUT}/public/runs.json`, JSON.stringify(runs));
-writeFileSync(`${OUT}/vercel.json`, JSON.stringify({ cleanUrls: true, rewrites: [{ source: "/api/runs", destination: "/runs.json" }], functions: { "api/*.mjs": { maxDuration: 300 } } }, null, 2) + "\n");
+writeFileSync(`${OUT}/vercel.json`, JSON.stringify({ cleanUrls: true, rewrites: [{ source: "/api/runs", destination: "/runs.json" }], functions: { "api/*.mjs": { maxDuration: 300 } }, headers: [{ source: "/(.*)", headers: Object.entries({ "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex", "Content-Security-Policy": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" }).map(([key, value]) => ({ key, value })) }] }, null, 2) + "\n");
 console.log("runs published:", runs.map((r) => `${r.product.slice(0, 30)} (${r.leads.length})`).join("; "));

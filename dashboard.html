@@ -232,7 +232,12 @@ const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
-let savedList = store.get("savedCompanies", []);
+const list = (v) => (Array.isArray(v) ? v : []);
+const isLead = (l) => typeof l?.company === "string" && l.parts && Array.isArray(l.signals) && l.signals.length > 0 && l.signals.every(Boolean);
+const isRun = (r) => r?.plan && Array.isArray(r.rejected) && Array.isArray(r.leads) && r.leads.every(isLead);
+const savedRuns = () => list(store.get("myRuns", [])).filter(isRun);
+const decode = (text) => { try { return decodeURIComponent(text ?? ""); } catch { return ""; } };
+let savedList = list(store.get("savedCompanies", [])).filter(isLead);
 const say = (t) => { $("message").textContent = t; $("message").hidden = !t; };
 const safe = (url) => /^https?:\/\//i.test(url ?? "");
 const link = (url, text) => safe(url) ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer", textContent: text ?? new URL(url).hostname.replace("www.", "") }) : el("span", { textContent: "no link" });
@@ -397,7 +402,7 @@ const views = {
       el("div", { className: "list", style: "margin-top:16px" }, ...(runs.length ? runs.map(runRow) : [empty("No saved runs", "Each search is saved automatically.")]))];
   },
   company(source, name) {
-    const lead = leadsOf(source).find((l) => l.company === decodeURIComponent(name ?? ""));
+    const lead = leadsOf(source).find((l) => l.company === decode(name));
     if (!lead) return [empty("Company not found", "Open it again from the results.")];
     const role = current?.plan.contactRole;
     const contact = el("div", { ariaLive: "polite" });
@@ -522,7 +527,7 @@ $("nav").append(...NAV.map(([id, name]) => {
 
 function route() {
   const [name, a, b] = (location.hash.slice(1) || "find").split("/");
-  const view = views[name] || name === "find" ? name : "find";
+  const view = Object.hasOwn(views, name) || name === "find" ? name : "find";
   document.body.classList.remove("open");
   $("find").hidden = view !== "find";
   $("view").hidden = view === "find";

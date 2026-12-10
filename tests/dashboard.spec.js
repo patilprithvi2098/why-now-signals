@@ -119,3 +119,17 @@ test("filter chips change the list and arrow keys move through it", async ({ pag
   await page.keyboard.press("ArrowUp");
   await expect(page.locator(".item.on h3")).toHaveText(fixture.leads[0].company);
 });
+
+test("odd links and damaged saved data do not break the screen", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => localStorage.setItem("savedCompanies", "[null, 5]"));
+  await openRun(page);
+  for (const hash of ["company/run/%E0%A4%A", "constructor", "toString", "__proto__", "hasOwnProperty", "lists"]) {
+    await page.evaluate((h) => (location.hash = h), hash);
+    await expect(page.locator("#find:visible, #view:visible > *").first()).toBeVisible();
+  }
+  await page.addInitScript(() => localStorage.setItem("savedCompanies", '{"a":1}'));
+  await openRun(page);
+  expect(errors).toEqual([]);
+});
